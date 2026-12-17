@@ -1,15 +1,15 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: './',
+  base: "./",
   clearScreen: false,
   server: {
-    host: '127.0.0.1',
+    host: "127.0.0.1",
     port: 8765,
-    strictPort: true
+    strictPort: true,
   },
   build: {
-    outDir: 'dist',
-    emptyOutDir: true
-  }
+    outDir: "dist",
+    emptyOutDir: true,
+  },
 });

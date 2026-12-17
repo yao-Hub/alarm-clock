@@ -1,17 +1,18 @@
-import { PICKABLE_SOUNDS, SOUNDS, isUploadedSound } from './audio.js';
-import { createId } from '../utils/dom.js';
-import { nextOccurrence } from '../utils/time.js';
+import { PICKABLE_SOUNDS, SOUNDS, isUploadedSound } from "./audio.js";
+import { createId } from "../utils/dom.js";
+import { nextOccurrence } from "../utils/time.js";
 
-const STORE_KEY = 'shike.clock.v1';
+const STORE_KEY = "shike.clock.v1";
 
 export const state = {
   alarms: [],
-  sound: 'bell',
+  sound: "bell",
   volume: 0.65,
   alarmRingDuration: 120,
   timerRingDuration: 120,
+  launchAtStartup: true,
   history: [],
-  notifyAsked: false
+  notifyAsked: false,
 };
 
 export function loadState() {
@@ -22,21 +23,30 @@ export function loadState() {
     const stored = JSON.parse(raw);
     if (Array.isArray(stored.alarms)) {
       state.alarms = stored.alarms
-        .filter((alarm) => alarm && typeof alarm.time === 'string')
+        .filter((alarm) => alarm && typeof alarm.time === "string")
         .map(normalizeAlarm);
     }
 
-    if (typeof stored.sound === 'string' && SOUNDS[stored.sound]) {
+    if (typeof stored.sound === "string" && SOUNDS[stored.sound]) {
       state.sound = stored.sound;
     }
-    if (typeof stored.volume === 'number') state.volume = Math.min(1, Math.max(0, stored.volume));
+    if (typeof stored.volume === "number")
+      state.volume = Math.min(1, Math.max(0, stored.volume));
     state.alarmRingDuration = normalizeDuration(stored.alarmRingDuration);
     state.timerRingDuration = normalizeDuration(stored.timerRingDuration);
+    if (typeof stored.launchAtStartup === "boolean") {
+      state.launchAtStartup = stored.launchAtStartup;
+    }
     state.notifyAsked = Boolean(stored.notifyAsked);
 
     if (Array.isArray(stored.history)) {
       state.history = stored.history
-        .filter((entry) => entry && typeof entry.sec === 'number' && typeof entry.endAt === 'number')
+        .filter(
+          (entry) =>
+            entry &&
+            typeof entry.sec === "number" &&
+            typeof entry.endAt === "number",
+        )
         .slice(0, 5);
     }
   } catch {
@@ -46,15 +56,19 @@ export function loadState() {
 
 export function saveState() {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({
-      alarms: state.alarms,
-      sound: isUploadedSound(state.sound) ? 'bell' : state.sound,
-      volume: state.volume,
-      alarmRingDuration: state.alarmRingDuration,
-      timerRingDuration: state.timerRingDuration,
-      history: state.history,
-      notifyAsked: state.notifyAsked
-    }));
+    localStorage.setItem(
+      STORE_KEY,
+      JSON.stringify({
+        alarms: state.alarms,
+        sound: isUploadedSound(state.sound) ? "bell" : state.sound,
+        volume: state.volume,
+        alarmRingDuration: state.alarmRingDuration,
+        timerRingDuration: state.timerRingDuration,
+        launchAtStartup: state.launchAtStartup,
+        history: state.history,
+        notifyAsked: state.notifyAsked,
+      }),
+    );
   } catch {
     // Browsers can disable persistent storage without breaking the current session.
   }
@@ -64,14 +78,14 @@ export function findAlarm(id) {
   return state.alarms.find((alarm) => alarm.id === id);
 }
 
-export function createAlarm({ time, label = '', days, sound }) {
+export function createAlarm({ time, label = "", days, sound }) {
   const alarm = {
     id: createId(),
     time,
     label,
     days: [...days],
-    sound: SOUNDS[sound] || isUploadedSound(sound) ? sound : 'bell',
-    on: true
+    sound: SOUNDS[sound] || isUploadedSound(sound) ? sound : "bell",
+    on: true,
   };
   state.alarms.push(alarm);
   return alarm;
@@ -107,8 +121,12 @@ export function setVolume(nextVolume) {
 }
 
 export function setRingDuration(kind, seconds) {
-  const key = kind === 'timer' ? 'timerRingDuration' : 'alarmRingDuration';
+  const key = kind === "timer" ? "timerRingDuration" : "alarmRingDuration";
   state[key] = normalizeDuration(seconds);
+}
+
+export function setLaunchAtStartup(enabled) {
+  state.launchAtStartup = Boolean(enabled);
 }
 
 export function addHistory(seconds) {
@@ -129,7 +147,7 @@ export function markNotificationAsked() {
 export function getSelectedAlarmSound() {
   return PICKABLE_SOUNDS.includes(state.sound) || isUploadedSound(state.sound)
     ? state.sound
-    : 'bell';
+    : "bell";
 }
 
 export function nextEnabledAlarm(fromMs = Date.now()) {
@@ -150,10 +168,13 @@ function normalizeAlarm(alarm) {
   return {
     id: alarm.id || createId(),
     time: alarm.time,
-    label: alarm.label || '',
+    label: alarm.label || "",
     days: Array.isArray(alarm.days) ? alarm.days : [],
-    sound: SOUNDS[alarm.sound] || isUploadedSound(alarm.sound) ? alarm.sound : 'bell',
-    on: Boolean(alarm.on)
+    sound:
+      SOUNDS[alarm.sound] || isUploadedSound(alarm.sound)
+        ? alarm.sound
+        : "bell",
+    on: Boolean(alarm.on),
   };
 }
 

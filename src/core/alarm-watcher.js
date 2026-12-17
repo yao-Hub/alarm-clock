@@ -1,4 +1,4 @@
-import { nextOccurrence } from '../utils/time.js';
+import { nextOccurrence } from "../utils/time.js";
 
 export function createAlarmWatcher({ alarms, onFire }) {
   let previousCheck = Date.now();

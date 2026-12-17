@@ -1,6 +1,6 @@
 {
   "name": "shike-alarm",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,6 +20,8 @@
     "vite": "^8.3.8"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/plugin-autostart": "^2.7.0",
     "@tauri-apps/plugin-notification": "^2.8.1"
   }
 }
