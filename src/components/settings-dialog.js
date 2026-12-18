@@ -36,7 +36,6 @@ export function createSettingsDialog({ onSoundChanged }) {
   const allSettingsSections = qsa(".settings-section");
   const settingsScroll = qs("#settingsScroll");
   const autostartSwitch = qs("#settingsAutostart");
-  const autostartDescription = qs("#autostartDescription");
   const isDesktopRuntime = "__TAURI_INTERNALS__" in window;
   let previewingSoundId = null;
   let activeSettingsTab = isDesktopRuntime ? "general" : "sound";
@@ -44,7 +43,6 @@ export function createSettingsDialog({ onSoundChanged }) {
   let scrollFrame = 0;
   let scrollUnlockTimer = 0;
   let autostartBusy = false;
-  let autostartError = "";
 
   if (!isDesktopRuntime) {
     qs("#settingsTabGeneral").hidden = true;
@@ -261,20 +259,11 @@ export function createSettingsDialog({ onSoundChanged }) {
   function renderAutostart() {
     autostartSwitch.setAttribute("aria-checked", String(state.launchAtStartup));
     autostartSwitch.disabled = autostartBusy;
-
-    if (autostartError) {
-      autostartDescription.textContent = autostartError;
-    } else if (state.launchAtStartup) {
-      autostartDescription.textContent = "登录系统后自动启动时刻，默认开启。";
-    } else {
-      autostartDescription.textContent = "开机后不会自动启动，可随时重新开启。";
-    }
   }
 
   async function syncAutostartPreference() {
     if (!isDesktopRuntime) return;
     autostartBusy = true;
-    autostartError = "";
     renderAutostart();
     try {
       const enabled = await isAutostartEnabled();
@@ -283,7 +272,7 @@ export function createSettingsDialog({ onSoundChanged }) {
         else await disableAutostart();
       }
     } catch {
-      autostartError = "系统自启动状态暂时不可用，请稍后重试。";
+      // Native autostart may be unavailable; keep the current preference.
     } finally {
       autostartBusy = false;
       renderAutostart();
@@ -294,7 +283,6 @@ export function createSettingsDialog({ onSoundChanged }) {
     if (!isDesktopRuntime || autostartBusy) return;
     const nextEnabled = !state.launchAtStartup;
     autostartBusy = true;
-    autostartError = "";
     renderAutostart();
     try {
       if (nextEnabled) await enableAutostart();
@@ -303,7 +291,6 @@ export function createSettingsDialog({ onSoundChanged }) {
       saveState();
       showToast(nextEnabled ? "已开启开机自启动" : "已关闭开机自启动");
     } catch {
-      autostartError = "设置失败，请稍后重试。";
       showToast("无法修改开机自启动设置");
     } finally {
       autostartBusy = false;

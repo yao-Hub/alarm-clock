@@ -886,9 +886,17 @@ select:focus-visible {
   display: flex;
   gap: 4px;
   overflow-x: auto;
+  overflow-y: hidden;
   margin: 0 -4px;
   padding: 0 4px;
   border-bottom: 1px solid var(--line-soft);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.settings-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 .settings-tab {
   appearance: none;
@@ -976,8 +984,6 @@ select:focus-visible {
   );
 }
 .setting-copy {
-  display: grid;
-  gap: 5px;
   min-width: 0;
 }
 .setting-copy strong {
@@ -985,12 +991,6 @@ select:focus-visible {
   font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--paper);
-}
-.setting-copy span {
-  font-size: 14px;
-  line-height: 1.6;
-  letter-spacing: 0.04em;
-  color: var(--hint);
 }
 .settings-switch {
   width: 40px;
